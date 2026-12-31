@@ -6,6 +6,7 @@ const playButton = element("play");
 const volume = element("volume");
 const mute = element("mute");
 const statusText = element("status");
+const messageText = element("message");
 const timeline = element("timeline");
 const progress = element("progress");
 const audioError = "Audio couldn't play. Try again in a moment.";
@@ -36,7 +37,9 @@ let refreshing = false;
 let trackPosition;
 let sourceStatus = "Checking station";
 let sourceOnline = false;
+let playlistReconnecting = false;
 let playback = "idle";
+let playbackMessage = "";
 let playAttempt = 0;
 let station;
 let playlistPlayback;
@@ -47,9 +50,12 @@ function announceStatus() {
         buffering: "Buffering",
         playing: "Playing",
     };
-    const label = playingLabels[playback] ?? sourceStatus;
+    const label = playlistReconnecting ? "Reconnecting" : (playingLabels[playback] ?? sourceStatus);
+    const state = playlistReconnecting ? "reconnecting" : playback;
+    const message = playlistReconnecting && playback !== "playing" ? audioError : playbackMessage;
     if (statusText.textContent !== label) statusText.textContent = label;
-    statusText.parentElement.dataset.state = sourceOnline && playback === "idle" ? "available" : playback;
+    statusText.parentElement.dataset.state = sourceOnline && state === "idle" ? "available" : state;
+    if (messageText.textContent !== message) messageText.textContent = message;
 
     playButton.dataset.state = playback;
     playButton.setAttribute("aria-label", playback === "idle" ? "Play radio" : "Pause radio");
@@ -74,15 +80,20 @@ function updatePosition() {
 function renderSource(playing, roundTrip) {
     const playlist = playing?.mode === "playlist";
     const live = playing?.mode === "live";
+    const wasOnline = sourceOnline;
     sourceOnline = playlist || playing?.status === "on_air";
     if (sourceOnline) {
         sourceStatus = "Ready to listen";
+        if (!wasOnline) playbackMessage = "";
     } else if (live) {
         sourceStatus = playing.status === "reconnecting" ? "Reconnecting to the live feed" : "Waiting for the live feed";
     } else {
         sourceStatus = "Station unavailable";
     }
 
+    if (playlist || live) {
+        element("shelf-title").textContent = live ? "Now Playing" : "Up Next";
+    }
     element("track-title").textContent = playing?.title || playing?.stationName || (live ? "Live radio" : "Lo-fi radio");
     element("track-label").hidden = !playlist || !playing.title;
     const details = [playing?.artist, playing?.album].filter(Boolean).join(" · ");
@@ -117,10 +128,16 @@ async function refreshSource() {
         });
         if (!response.ok) throw new Error("Metadata unavailable");
         const playing = await response.json();
+        playlistReconnecting = false;
         renderSource(playing, performance.now() - started);
     } catch {
-        if (station?.mode !== "playlist" || broadcastPosition(station.timing) >= station.timing.duration) {
+        sourceOnline = false;
+        playlistReconnecting = station?.mode === "playlist";
+        if (!playlistReconnecting || broadcastPosition(station.timing) >= station.timing.duration) {
             renderSource(null, 0);
+        } else {
+            // Keep the current track on screen while its buffered audio plays.
+            announceStatus();
         }
     } finally {
         clearTimeout(timeout);
@@ -141,8 +158,9 @@ function stopAudio(message = "") {
     audio.pause();
     audio.removeAttribute("src");
     audio.load();
-    element("message").textContent = message;
+    playbackMessage = message;
     announceStatus();
+    if (message) refreshSource();
 }
 
 function announceConnecting() {
@@ -231,7 +249,7 @@ playButton.addEventListener("click", () => {
         return;
     }
 
-    element("message").textContent = "";
+    playbackMessage = "";
     if (station?.mode !== "live") {
         playlistPlayback = {};
         if (!playStation()) announceConnecting();

@@ -406,7 +406,7 @@
     setInterval(tick, 10000);
 
     document.addEventListener("keydown", (event) => {
-        if (event.ctrlKey || event.metaKey || event.altKey || event.repeat || event.target.closest("button, a, input")) return;
+        if (event.ctrlKey || event.metaKey || event.altKey || event.repeat || event.target.closest("button, a, input, .shelf")) return;
         const key = event.key.toLowerCase();
         if (key === " ") {
             event.preventDefault();

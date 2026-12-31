@@ -34,9 +34,9 @@
                             <span aria-hidden="true">Vol <span id="volume-readout">80</span>%</span>
                         </div>
 
-                        <h2>Up Next</h2>
+                        <h2 id="shelf-title">Now Playing</h2>
 
-                        <div class="shelf">
+                        <section class="shelf" aria-labelledby="shelf-title" tabindex="0">
                             <article class="card current">
                                 <canvas class="cover" id="cover" width="32" height="32" aria-hidden="true"></canvas>
                                 <p class="track-label" id="track-label" hidden>Now on air</p>
@@ -44,7 +44,7 @@
                                 <p class="track-details" id="track-details" hidden></p>
                             </article>
                             <div class="queue" id="queue"></div>
-                        </div>
+                        </section>
 
                         <p id="message" class="message" role="status"></p>
 
