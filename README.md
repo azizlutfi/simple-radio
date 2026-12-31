@@ -1,8 +1,8 @@
 # Simple Radio
 
-**[Open the live demo](https://simple-radio-demo.pages.dev/)** · Select the record to start listening.
+**[Open the live demo](https://simple-radio-demo.pages.dev/)** · Press the Power button to start listening.
 
-![Simple Radio player showing the current track, broadcast progress, and playback controls](docs/demo.jpg)
+![Simple Radio player showing the current track, the Up Next queue, and broadcast progress](docs/demo.png)
 
 Simple Radio is an internet radio server written with the Go standard library. Its standalone HTML, CSS, and JavaScript player shows what's on air and can be hosted separately from the backend.
 
@@ -17,7 +17,7 @@ With Go 1.27.5 or newer, run this from the repository root.
 go run .
 ```
 
-The server defaults to playlist mode on port `8448`. Open [the local health endpoint](http://127.0.0.1:8448/healthz) to confirm it started. Open [frontend/index.html](frontend/index.html) in a browser and select the record. With an empty `radio-api-base` meta tag, the local player uses `http://127.0.0.1:8448`.
+The server defaults to playlist mode on port `8448`. Open [the local health endpoint](http://127.0.0.1:8448/healthz) to confirm it started. Open [frontend/index.html](frontend/index.html) in a browser and press the Power button. With an empty `radio-api-base` meta tag, the local player uses `http://127.0.0.1:8448`.
 
 If you change `RADIO_PORT`, set the meta tag to the matching local URL. The player uses system fonts.
 
@@ -29,7 +29,7 @@ With Docker and Docker Compose installed, run this from the repository root. Go 
 docker compose up --build
 ```
 
-Open [http://localhost:8080](http://localhost:8080) and select the record. The server listens on port `8448`. Use the player on the machine that runs Docker, because it only finds port `8448` automatically on `localhost`.
+Open [http://localhost:8080](http://localhost:8080) and press the Power button. The server listens on port `8448`. Use the player on the machine that runs Docker, because it only finds port `8448` automatically on `localhost`.
 
 For upstream mode, set `RADIO_SOURCE` and `RADIO_UPSTREAM_URL` in `.env`, then run the command again. Compose passes only these two settings to the server. A feed running on the Docker host is not reachable through `127.0.0.1` from inside the container.
 
