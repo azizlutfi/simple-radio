@@ -1,0 +1,19 @@
+services:
+  radio:
+    build: .
+    environment:
+      RADIO_SOURCE: ${RADIO_SOURCE:-playlist}
+      RADIO_UPSTREAM_URL: ${RADIO_UPSTREAM_URL:-}
+    ports:
+      - "8448:8448"
+    restart: unless-stopped
+
+  web:
+    image: nginx:alpine
+    volumes:
+      - ./frontend:/usr/share/nginx/html:ro
+    ports:
+      - "8080:80"
+    depends_on:
+      - radio
+    restart: unless-stopped

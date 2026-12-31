@@ -10,10 +10,10 @@ import (
 )
 
 func (r *Radio) Handler() http.Handler {
-	return radioHandler(r.serveStream, r.serveNowPlaying, r.serveTrack)
+	return radioHandler(r.serveStream, r.serveNowPlaying, r.serveTrack, r.serveUpNext)
 }
 
-func radioHandler(stream, nowPlaying, track http.HandlerFunc) http.Handler {
+func radioHandler(stream, nowPlaying, track, upNext http.HandlerFunc) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
@@ -24,6 +24,9 @@ func radioHandler(stream, nowPlaying, track http.HandlerFunc) http.Handler {
 	mux.HandleFunc("GET /api/now-playing", nowPlaying)
 	if track != nil {
 		mux.HandleFunc("GET /api/tracks/{id}", track)
+	}
+	if upNext != nil {
+		mux.HandleFunc("GET /api/up-next", upNext)
 	}
 	return http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
 		w.Header().Set("Access-Control-Allow-Origin", "*")
@@ -62,6 +65,26 @@ func (r *Radio) serveNowPlaying(w http.ResponseWriter, _ *http.Request) {
 		DurationMS: track.duration.Milliseconds(),
 		PositionMS: now.Sub(current.startedAt).Milliseconds(),
 	})
+}
+
+const upNextLimit = 3
+
+type queuedTrack struct {
+	Title  string `json:"title"`
+	Artist string `json:"artist"`
+	Album  string `json:"album"`
+}
+
+// serveUpNext lists the tracks after the current one, wrapping around the
+// playlist without repeating the current track.
+func (r *Radio) serveUpNext(w http.ResponseWriter, _ *http.Request) {
+	current := r.playbackAt(time.Now()).trackIndex
+	queue := []queuedTrack{}
+	for step := 1; step < len(r.tracks) && step <= upNextLimit; step++ {
+		track := r.tracks[(current+step)%len(r.tracks)]
+		queue = append(queue, queuedTrack{Title: track.Title, Artist: track.Artist, Album: track.Album})
+	}
+	writeNowPlaying(w, queue)
 }
 
 func writeNowPlaying(w http.ResponseWriter, playing any) {

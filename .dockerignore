@@ -1,0 +1,5 @@
+# Only the server sources and audio files are needed in the build.
+*
+!go.mod
+!main.go
+!app

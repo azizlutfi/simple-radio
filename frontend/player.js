@@ -282,13 +282,11 @@ volume.addEventListener("input", () => {
     audio.muted = audio.volume === 0;
 });
 mute.addEventListener("click", () => {
-    const muted = audio.muted || audio.volume === 0;
-    if (muted && audio.volume === 0) audio.volume = 0.8;
-    audio.muted = !muted;
+    audio.muted = !audio.muted;
 });
 audio.addEventListener("volumechange", () => {
     volume.value = Math.round(audio.volume * 100);
-    mute.setAttribute("aria-pressed", String(audio.muted || audio.volume === 0));
+    mute.setAttribute("aria-pressed", String(audio.muted));
 });
 
 refreshSource();

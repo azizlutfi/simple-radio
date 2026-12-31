@@ -47,7 +47,7 @@ func NewUpstream(ctx context.Context, address string) (*Upstream, error) {
 }
 
 func (u *Upstream) Handler() http.Handler {
-	return radioHandler(u.serveStream, u.serveNowPlaying, nil)
+	return radioHandler(u.serveStream, u.serveNowPlaying, nil, nil)
 }
 
 func (u *Upstream) run(ctx context.Context, address string) {

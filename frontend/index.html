@@ -8,78 +8,85 @@
     <title>Simple Radio</title>
     <link rel="stylesheet" href="./styles.css">
     <script src="./player.js" defer></script>
+    <script src="./scene.js" defer></script>
 </head>
 <body>
-    <div class="page">
-        <header class="masthead">
-            <div class="wordmark">
-                <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
-                    <path d="M4 16h4m3-6v12m5-17v22m5-17v12m3-6h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                </svg>
-                <span>Simple Radio</span>
-            </div>
-        </header>
+    <main class="stage" aria-labelledby="track-title">
+        <div class="rig">
+            <div class="device" id="device">
+                <div class="slabs" id="slabs" aria-hidden="true"></div>
 
-        <main class="broadcast" aria-labelledby="track-title">
-            <div class="artwork">
-                <button class="record-button" id="play" type="button" aria-label="Play radio">
-                    <span class="record-disc" aria-hidden="true"><span class="record-label"></span></span>
-                    <span class="record-control" aria-hidden="true">
-                        <svg class="play-icon" viewBox="0 0 24 24" width="24" height="24">
-                            <path d="M8 5.5v13l11-6.5z" fill="currentColor"/>
-                        </svg>
-                        <svg class="pause-icon" viewBox="0 0 24 24" width="24" height="24">
-                            <path d="M7 5h4v14H7zm6 0h4v14h-4z" fill="currentColor"/>
-                        </svg>
-                    </span>
-                </button>
-            </div>
-
-            <section class="player" aria-label="Radio player">
-                <div class="station-status" role="status" aria-atomic="true">
-                    <span class="status-dot" aria-hidden="true"></span>
-                    <span id="status">Checking station</span>
-                </div>
-                <div class="track">
-                    <p class="track-label" id="track-label" hidden>Now on air</p>
-                    <h1 id="track-title">Lo-fi radio</h1>
-                    <p class="track-details" id="track-details" hidden></p>
+                <div class="nubs">
+                    <button class="nub" id="power" type="button" aria-label="Radio power" title="Power" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v8M8 6.5a8 8 0 1 0 8 0"/></svg></button>
+                    <button class="nub" id="mute" type="button" aria-label="Mute audio" title="Mute" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="waves" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/><path class="cross" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+                    <button class="nub" id="flip" type="button" aria-label="Flip device" title="Flip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9a8 8 0 0 1 13-2l2 2M20 4v5h-5M19 15a8 8 0 0 1-13 2l-2-2M4 20v-5h5"/></svg></button>
+                    <button class="nub" type="button" tabindex="-1" aria-hidden="true"></button>
                 </div>
 
-                <div class="timeline" id="timeline" hidden>
-                    <progress id="progress" aria-label="Broadcast position" value="0" max="1"></progress>
-                    <div class="track-times" aria-hidden="true">
-                        <span id="elapsed">0:00</span>
-                        <span id="duration">0:00</span>
+                <section class="face front" id="front" aria-label="Radio player">
+                    <div class="screen">
+                        <div class="bar">
+                            <span class="station-status" role="status" aria-atomic="true">
+                                <span class="signal" aria-hidden="true"><i></i><i></i><i></i></span>
+                                <span id="status">Checking station</span>
+                            </span>
+                            <span id="clock" aria-hidden="true"></span>
+                            <span aria-hidden="true">Vol <span id="volume-readout">80</span>%</span>
+                        </div>
+
+                        <h2>Up Next</h2>
+
+                        <div class="shelf">
+                            <article class="card current">
+                                <canvas class="cover" id="cover" width="32" height="32" aria-hidden="true"></canvas>
+                                <p class="track-label" id="track-label" hidden>Now on air</p>
+                                <h1 id="track-title">Lo-fi radio</h1>
+                                <p class="track-details" id="track-details" hidden></p>
+                            </article>
+                            <div class="queue" id="queue"></div>
+                        </div>
+
+                        <p id="message" class="message" role="status"></p>
+
+                        <div class="timeline" id="timeline" hidden>
+                            <progress id="progress" aria-label="Broadcast position" value="0" max="1"></progress>
+                            <div class="track-times" aria-hidden="true"><span id="elapsed">0:00</span><span id="duration">0:00</span></div>
+                        </div>
                     </div>
-                </div>
 
-                <div class="transport">
-                    <div class="volume">
-                        <button class="mute-button" id="mute" type="button" aria-label="Mute audio" aria-pressed="false">
-                            <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <path d="M4 10v4h4l5 4V6l-5 4z"/>
-                                <path class="volume-waves" d="M16 9a4.5 4.5 0 0 1 0 6m2.5-8.5a8 8 0 0 1 0 11"/>
-                                <path class="volume-cross" d="m17 10 4 4m0-4-4 4"/>
-                            </svg>
-                        </button>
-                        <label class="sr-only" for="volume">Volume</label>
-                        <input id="volume" type="range" min="0" max="100" value="80">
+                    <div class="controls">
+                        <div class="dial-wrap">
+                            <label class="sr-only" for="volume">Volume</label>
+                            <input class="sr-only" id="volume" type="range" min="0" max="100" value="80">
+                            <div class="dial" id="knob" title="Volume: drag around the knob, or scroll" aria-hidden="true"><span></span></div>
+                        </div>
                     </div>
-                </div>
-                <p id="message" class="message" role="status"></p>
-                <audio id="audio" preload="none"></audio>
-                <noscript>
-                    <p>Enable JavaScript to use the radio player.</p>
-                </noscript>
-            </section>
-        </main>
+                </section>
 
-        <footer class="footer" id="music-credit">
-            <span>Music by</span>
-            <a href="https://freemusicarchive.org/music/holiznacc0/discography">HoliznaCC0</a>
-        </footer>
-    </div>
+                <section class="face back" id="back" aria-label="Back of the player" inert>
+                    <svg class="sticker" viewBox="0 0 100 90" aria-hidden="true">
+                        <path d="M50 4l12 26 30 4-22 20 6 30-26-15-26 15 6-30L8 34l30-4z" fill="#111" stroke="#fff" stroke-width="7" stroke-linejoin="round"/>
+                        <path d="M34 50h6m4-9v18m6-26v34m6-26v18m4-9h6" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+                    </svg>
+                    <div class="vinyl" aria-hidden="true">
+                        <div class="disc">
+                            <canvas class="vinyl-cover" id="vinyl-cover" width="32" height="32"></canvas>
+                            <span>Simple Radio</span>
+                        </div>
+                    </div>
+                    <button class="round" id="flip-back" type="button" aria-label="Flip to the screen"></button>
+                </section>
+            </div>
+        </div>
 
+        <button id="play" class="sr-only" type="button" tabindex="-1" aria-hidden="true" aria-label="Play radio"></button>
+        <audio id="audio" preload="none"></audio>
+        <noscript><p>Enable JavaScript to use the radio player.</p></noscript>
+    </main>
+
+    <footer class="footer" id="music-credit">
+        <span>Music by</span>
+        <a href="https://freemusicarchive.org/music/holiznacc0/discography">HoliznaCC0</a>
+    </footer>
 </body>
 </html>
