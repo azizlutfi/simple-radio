@@ -122,6 +122,10 @@ Tests cover environment validation, startup mode selection, MP3 parsing and file
 | [`app/files/playlist.json`](app/files/playlist.json) | Playlist order and metadata |
 | [`app/files/audio/lofi/`](app/files/audio/lofi/) | Local lo-fi playlist assets |
 
+## License
+
+The Simple Radio source code is licensed under the [MIT License](LICENSE).
+
 The bundled recordings are by **HoliznaCC0** and released under CC0 1.0 Universal. Track-by-track credits and download provenance are in the [audio sources file](app/files/audio/lofi/SOURCES.md).
 
 ## ☕ Support Me
